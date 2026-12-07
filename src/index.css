@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    background-color: #1b1429;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.16), transparent 45%),
+      radial-gradient(circle at 80% 10%, rgba(14, 165, 233, 0.14), transparent 40%),
+      linear-gradient(180deg, #1b1429 0%, #130e1f 100%);
+    color: #f8fafc;
+    font-family: 'Noto Sans Thai', 'Mali', sans-serif;
+  }
+}
+
+@layer utilities {
+  .pixelated {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .pixel-panel {
+    @apply border-4 border-[#120d1d] bg-[#261e3d] shadow-pixel;
+  }
+
+  .pixel-panel-dark {
+    @apply border-4 border-[#120d1d] bg-[#18122b] shadow-pixel;
+  }
+
+  .pixel-btn {
+    @apply border-4 border-[#120d1d] shadow-pixel transition-transform duration-75 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none select-none cursor-pointer font-bold;
+  }
+
+  .pixel-badge {
+    @apply border-2 border-[#120d1d] shadow-pixel-sm font-arcade tracking-wide;
+  }
+
+  .retro-grid {
+    background-size: 32px 32px;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  }
+}
+
+/* Custom retro scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #140f24;
+}
+::-webkit-scrollbar-thumb {
+  background: #4c3b78;
+  border: 2px solid #120d1d;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6d55ad;
+}
