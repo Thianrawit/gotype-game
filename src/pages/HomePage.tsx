@@ -218,7 +218,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             GoType
           </h1>
           <p className="text-sm sm:text-base text-slate-100 font-bold drop-shadow-[0_2px_0_#120d1d]">
-            แข่งพิมพ์เร็ว 9 โหมด • 21 ตัวละครพิกเซล • ไอเทมป่วน &amp; ห้องรอแข่งเดินเล่นได้!
+            แข่งพิมพ์เร็ว 9 โหมด • 29 ตัวละครพิกเซล • ไอเทมป่วน &amp; ห้องรอแข่งเดินเล่นได้!
           </p>
         </div>
 

@@ -7,6 +7,7 @@ import {
   Lock,
   LogOut,
   Play,
+  RefreshCw,
   Sparkles,
   Unlock,
   UserX,
@@ -17,6 +18,7 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
+import { CharacterPickerModal } from '../components/CharacterPickerModal';
 import { LobbyCanvas } from '../components/LobbyCanvas';
 import { AudioToggleButton } from '../components/AudioToggleButton';
 import { PixelSprite } from '../components/PixelSprite';
@@ -45,9 +47,17 @@ const TIME_PRESETS = [60, 90, 120, 180];
 const STEP_PRESETS = [30, 50, 80];
 
 export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
-  const { session, settings, players, hostConnected, connectionState } = room;
+  const { session, status, settings, players, hostConnected, connectionState } = room;
   const isHost = session?.role === 'host';
   const [copied, setCopied] = useState(false);
+  const [charModalOpen, setCharModalOpen] = useState(false);
+
+  // Auto-close Character Picker Modal immediately if phase leaves 'lobby' (countdown/racing)
+  useEffect(() => {
+    if (status !== 'lobby' && charModalOpen) {
+      setCharModalOpen(false);
+    }
+  }, [status, charModalOpen]);
 
   // Register canvas move & emote handlers with useRoom's event bus
   const moveCbRef = React.useRef<((p: LobbyMovePayload) => void) | null>(null);
@@ -112,6 +122,16 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          {!isHost && (
+            <button
+              type="button"
+              disabled={status !== 'lobby'}
+              onClick={() => setCharModalOpen(true)}
+              className="pixel-btn bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 px-3 py-1.5 text-xs flex items-center gap-1.5"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> เปลี่ยนตัวละคร
+            </button>
+          )}
           <AudioToggleButton />
           {/* Room Code Pill — Readable Prompt Font */}
           <div className="pixel-panel-dark px-3 py-1.5 flex items-center gap-2">
@@ -163,6 +183,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
             players={connectedPlayers}
             localPlayerId={session.playerId}
             isPlayer={!isHost}
+            controlsPaused={charModalOpen}
             onSendMove={room.sendLobbyMove}
             onSendEmote={room.sendLobbyEmote}
             registerHandlers={registerCanvasHandlers}
@@ -547,6 +568,16 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
           )}
         </aside>
       </div>
+
+      {!isHost && (
+        <CharacterPickerModal
+          open={charModalOpen && status === 'lobby'}
+          currentCharacterId={session.characterId}
+          currentPlayerName={session.playerName}
+          onClose={() => setCharModalOpen(false)}
+          onConfirm={(newCharId, newName) => room.changeCharacter(newCharId, newName)}
+        />
+      )}
 
       <RealtimeDebugBadge
         wsStatus={room.wsStatus}

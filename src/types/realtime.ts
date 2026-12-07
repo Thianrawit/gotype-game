@@ -54,6 +54,13 @@ export interface PlayerKickPayload {
   targetPlayerId: string;
 }
 
+export interface PlayerCharacterUpdatedPayload {
+  playerId: string;
+  characterId: string;
+  name?: string;
+  ts: number;
+}
+
 export interface PlayerProgressPayload {
   playerId: string;
   name: string;

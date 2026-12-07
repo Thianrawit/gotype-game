@@ -49,6 +49,7 @@ interface LobbyCanvasProps {
   players: RoomPlayer[];
   localPlayerId: string | null;
   isPlayer: boolean;
+  controlsPaused?: boolean;
   onSendMove: (move: Omit<LobbyMovePayload, 'playerId' | 'ts'>, force?: boolean) => void;
   onSendEmote: (emote: EmoteKey) => void;
   registerHandlers: (handlers: {
@@ -68,6 +69,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
   players,
   localPlayerId,
   isPlayer,
+  controlsPaused = false,
   onSendMove,
   onSendEmote,
   registerHandlers,
@@ -163,9 +165,12 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
     });
   }, [localPlayerId, registerHandlers]);
 
-  // Keyboard controls for Players (WASD / Arrows, Space jump, 1-4 emotes)
+  // Keyboard controls for Players (paused cleanly when Character Picker Modal is open)
   useEffect(() => {
-    if (!isPlayer || !localPlayerId) return;
+    if (!isPlayer || !localPlayerId || controlsPaused) {
+      keysRef.current.clear();
+      return;
+    }
 
     const isEditableTarget = (el: EventTarget | null) => {
       if (!(el instanceof HTMLElement)) return false;
@@ -229,7 +234,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', handleBlur);
     };
-  }, [isPlayer, localPlayerId]);
+  }, [isPlayer, localPlayerId, controlsPaused]);
 
   // 60 FPS Render & Physics Loop
   useEffect(() => {

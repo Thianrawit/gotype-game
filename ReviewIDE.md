@@ -64,3 +64,19 @@
 ## อัปโหลดขึ้น GitHub (รอบล่าสุด)
 - Repository: `https://github.com/Thianrawit/gotype-game` (branch `main`)
 - อัปเดตชุดแก้ไข: 9 Bugfixes & UX Upgrades + Realtime Sync Refactor + StrictMode/REST Fallback Fix
+
+## อัปเกรด: เปลี่ยนตัวละครในห้องรอแข่ง + เพิ่มตัวละครหมวดพิเศษ 8 ตัว (รวม 29 ตัว)
+1. **In-Lobby Character Switching (`src/hooks/useRoom.ts`, `src/pages/LobbyPage.tsx`, `src/components/CharacterPickerModal.tsx`, `src/components/LobbyCanvas.tsx`):**
+   - เพิ่มปุ่ม **"เปลี่ยนตัวละคร"** ในแถบด้านบนของห้องรอแข่งเฉพาะนักเรียน (ซ่อนสำหรับครูผู้สร้างห้อง และปิดใช้งานทันทีเมื่อ `status !== 'lobby'`)
+   - เปิด Modal เลือกตัวละครแยกหมวด (**ชาย / หญิง / สัตว์ / พิเศษ**) พร้อม Live Preview (วิ่ง/ยืน/ดีใจ), หยุดการควบคุม `WASD`/ลูกศร/`Space` ชั่วคราวระหว่างเปิด Modal (`controlsPaused`), และปิด Modal อัตโนมัติทันทีเมื่อเริ่มนับถอยหลัง/แข่ง
+   - กด **"ยืนยัน"** เรียก `changeCharacter(newCharId)` พร้อม cooldown `1500ms`: อัปเดต local state + `sessionStorage` + `channel.track(...)` (Presence) + `safeBroadcast('player_character_updated', ...)` เปลี่ยนสไปรต์สดทันทีทั้งบนแคนวาสและรายชื่อผู้เล่นของทุกคน
+2. **8 ตัวละครหมวดพิเศษใหม่ (`scripts/generate_sprites.py`, `src/data/characters.ts`, `public/sprites/*.png`):**
+   - `sp_nun` (แม่ชี), `sp_tungtung` (ทุงทุงซาฮัว), `sp_tralalero` (ทาราเรโรทาทาร่า), `sp_roblox_m` (โรบล็อคชาย), `sp_roblox_f` (โรบล็อคหญิง), `sp_ronaldo` (โรนัลโด้ — SIUUU celebrate), `sp_messi` (แมสซี — ชี้นิ้วขึ้นฟ้า celebrate), `sp_67man` (67แมน — ท่า 6-7 celebrate)
+   - คงตัวละครเดิม 21 ตัวไว้ครบถ้วน ตรวจขนาดครบ 29 ไฟล์ (`640x128` RGBA transparent) และตรวจภาพสไปรต์ใหม่ทั้ง 8 ตัวด้วยสายตาแล้ว
+3. **Scrollable Grid (`1366x768`):** ปรับตารางเลือกตัวละครใน `JoinFlow.tsx` และ `CharacterPickerModal.tsx` เป็น `max-h-[55vh] overflow-y-auto` รองรับหมวดพิเศษ 14 ตัวได้ไม่ล้นจอ
+- **Build Gate:** `npx.cmd tsc --noEmit` และ `npm.cmd run build` ผ่าน 0 errors, 0 warnings
+
+## เพิ่มการเปลี่ยนชื่อผู้เล่นใน Modal เปลี่ยนตัวละคร & อัปโหลด GitHub
+- อัปเดต `src/components/CharacterPickerModal.tsx`, `src/pages/LobbyPage.tsx`, `src/hooks/useRoom.ts` และ `src/types/realtime.ts` ให้เปลี่ยนชื่อผู้เล่น (สูงสุด 18 ตัวอักษร) พร้อมตัวละครได้ในหน้าเดียวกัน
+- อัปเดตชื่อและตัวละครพร้อมกันทั้ง `sessionStorage`, Supabase `Presence` (`channel.track`) และ `player_character_updated` broadcast (ใช้ cooldown 1500ms เดิม และกด Enter เพื่อยืนยันได้ทันที)
+- ตรวจสอบ `npx.cmd tsc --noEmit` + `npm.cmd run build` ผ่าน 0 errors และอัปโหลดขึ้น `https://github.com/Thianrawit/gotype-game` (branch `main`)

@@ -237,7 +237,7 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[360px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[55vh] overflow-y-auto pr-1">
                   {CHARACTERS.filter((c) => c.category === selectedCategory).map((char) => {
                     const selected = char.id === selectedCharId;
                     return (

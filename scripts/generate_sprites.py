@@ -1492,6 +1492,700 @@ def draw_sp_monk(c: PixelCanvas, frame: int) -> None:
         draw_celebrate_sparkles(c)
 
 
+def draw_sp_nun(c: PixelCanvas, frame: int) -> None:
+    """Thai Buddhist Mae Chi (แม่ชี) in crisp all-white robe & white diagonal sash."""
+    robe = hex_rgba("#ffffff")
+    robe_sh = hex_rgba("#cbd5e1")
+    sash = hex_rgba("#f1f5f9")
+    sash_edge = hex_rgba("#94a3b8")
+
+    dy = -1 if frame in (1, 2) else (1 if frame == 3 else (-2 if frame == 4 else 0))
+
+    # Feet / sandals
+    ly = 25 + dy
+    if frame == 1:
+        c.rect(10, ly, 4, 3, robe_sh)
+        c.rect(18, ly + 1, 4, 3, sash_edge)
+    elif frame == 2:
+        c.rect(10, ly + 1, 4, 3, sash_edge)
+        c.rect(18, ly, 4, 3, robe_sh)
+    else:
+        c.rect(11, ly, 4, 3, robe_sh)
+        c.rect(17, ly, 4, 3, robe_sh)
+
+    # All-white long Thai Mae Chi robe (ชุดขาว)
+    ty = 17 + dy
+    c.rect(10, ty, 12, 9, robe)
+    c.vline(10, ty, ty + 8, robe_sh)
+    c.vline(21, ty, ty + 8, robe_sh)
+    c.hline(10, 21, ty + 8, robe_sh)
+    # Crisp white diagonal sabai sash (ผ้าสไบสีขาว) from left shoulder across chest
+    for i in range(7):
+        c.set(11 + i, ty + i, sash_edge)
+        c.set(12 + i, ty + i, sash)
+        c.set(13 + i, ty + i, robe)
+
+    # Arms (celebrate = hands raised neatly together in happy Wai/cheer!)
+    if frame == 4:
+        # Raised cheerful Wai hands centered near upper chest/chin
+        c.rect(9, ty - 1, 3, 4, robe)
+        c.rect(20, ty - 1, 3, 4, robe)
+        c.rect(12, ty - 2, 3, 3, robe_sh)
+        c.rect(17, ty - 2, 3, 3, robe_sh)
+        c.rect(14, ty - 4, 4, 4, SKIN_LIGHT)
+        c.vline(15, ty - 4, ty - 1, darken(SKIN_LIGHT, 0.85))
+    elif frame == 3:
+        c.rect(8, ty + 1, 3, 3, robe)
+        c.rect(7, ty + 3, 2, 2, SKIN_LIGHT)
+        c.rect(21, ty + 1, 3, 3, robe)
+        c.rect(23, ty + 3, 2, 2, SKIN_LIGHT)
+    elif frame == 1:
+        c.rect(8, ty, 3, 4, robe)
+        c.rect(7, ty - 1, 2, 2, SKIN_LIGHT)
+        c.rect(21, ty + 2, 3, 4, robe_sh)
+        c.rect(22, ty + 5, 2, 2, SKIN_LIGHT)
+    elif frame == 2:
+        c.rect(8, ty + 2, 3, 4, robe_sh)
+        c.rect(8, ty + 5, 2, 2, SKIN_LIGHT)
+        c.rect(21, ty, 3, 4, robe)
+        c.rect(23, ty - 1, 2, 2, SKIN_LIGHT)
+    else:
+        c.rect(8, ty + 1, 3, 4, robe)
+        c.rect(8, ty + 5, 2, 2, SKIN_LIGHT)
+        c.rect(21, ty + 1, 3, 4, robe)
+        c.rect(22, ty + 5, 2, 2, SKIN_LIGHT)
+
+    # Shaved head with gentle shine & serene smile
+    hy = 6 + dy
+    c.rounded_rect(10, hy, 12, 11, SKIN_LIGHT)
+    c.hline(11, 20, hy + 10, darken(SKIN_LIGHT, 0.88))
+    c.rect(13, hy + 1, 3, 1, lighten(SKIN_LIGHT, 26))
+    c.rect(9, hy + 5, 1, 3, darken(SKIN_LIGHT, 0.86))
+    c.rect(22, hy + 5, 1, 3, darken(SKIN_LIGHT, 0.86))
+    draw_humanoid_eyes(c, frame, dy, eye_y=11, blush=True, smile_always=True)
+
+    if frame == 3:
+        draw_stun_stars(c, 5 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_sp_tungtung(c: PixelCanvas, frame: int) -> None:
+    """Tung Tung Sahur meme (ทุงทุงซาฮัว): tall wooden log body, goofy eyes, holding a baseball bat."""
+    wood = hex_rgba("#a46b3e")
+    wood_dark = hex_rgba("#754826")
+    wood_hi = hex_rgba("#c88e5b")
+    wood_top = hex_rgba("#dfb082")
+    bat = hex_rgba("#e6be8a")
+    bat_sh = hex_rgba("#b8864d")
+
+    dy = -1 if frame in (1, 2) else (1 if frame == 3 else (-2 if frame == 4 else 0))
+
+    # Skinny wooden legs & little feet
+    ly = 23 + dy
+    if frame == 1:
+        c.rect(11, ly, 2, 4, wood_dark)
+        c.rect(9, ly + 3, 4, 2, wood_dark)
+        c.rect(18, ly + 1, 2, 4, wood_dark)
+        c.rect(19, ly + 4, 4, 2, wood_dark)
+    elif frame == 2:
+        c.rect(11, ly + 1, 2, 4, wood_dark)
+        c.rect(9, ly + 4, 4, 2, wood_dark)
+        c.rect(18, ly, 2, 4, wood_dark)
+        c.rect(19, ly + 3, 4, 2, wood_dark)
+    elif frame == 4:
+        c.rect(11, ly, 2, 4, wood_dark)
+        c.rect(10, ly + 4, 3, 2, wood_dark)
+        c.rect(19, ly, 2, 4, wood_dark)
+        c.rect(19, ly + 4, 3, 2, wood_dark)
+    else:
+        c.rect(12, ly, 2, 5, wood_dark)
+        c.rect(11, ly + 4, 4, 2, wood_dark)
+        c.rect(18, ly, 2, 5, wood_dark)
+        c.rect(17, ly + 4, 4, 2, wood_dark)
+
+    # Tall cylindrical wooden log body!
+    by = 6 + dy
+    c.rounded_rect(11, by, 10, 18, wood)
+    # Flat log top oval with tree-ring highlight
+    c.hline(12, 19, by, wood_top)
+    c.hline(13, 18, by + 1, wood_hi)
+    # Wood-grain vertical shading
+    c.vline(11, by + 2, by + 16, wood_dark)
+    c.vline(20, by + 2, by + 16, wood_dark)
+    c.vline(13, by + 3, by + 15, wood_hi)
+    c.vline(18, by + 10, by + 16, wood_dark)
+    c.hline(12, 19, by + 17, wood_dark)
+
+    # Skinny wooden arms + WOODEN BASEBALL BAT!
+    if frame == 4:
+        # Celebrate: raising & swinging baseball bat high overhead!
+        c.rect(8, by + 4, 3, 2, wood_dark)
+        c.rect(7, by + 1, 2, 4, wood)
+        c.rect(21, by + 4, 3, 2, wood_dark)
+        c.rect(22, by + 1, 2, 4, wood)
+        # Bat held horizontally/diagonally overhead!
+        c.rect(10, by - 3, 13, 3, bat)
+        c.hline(10, 22, by - 1, bat_sh)
+        c.rect(19, by - 4, 5, 4, bat)
+        c.hline(19, 23, by - 1, bat_sh)
+    else:
+        # Left skinny arm
+        arm_l_y = by + (10 if frame == 1 else (12 if frame == 2 else 11))
+        c.rect(8, arm_l_y, 3, 2, wood)
+        c.rect(7, arm_l_y + 1, 2, 3, wood_dark)
+        # Right skinny arm holding tall wooden baseball bat!
+        arm_r_y = by + (12 if frame == 1 else (10 if frame == 2 else 11))
+        c.rect(21, arm_r_y, 3, 2, wood)
+        # Tapered wooden baseball bat angled upright in right hand
+        c.rect(24, arm_r_y - 7, 3, 6, bat)
+        c.vline(26, arm_r_y - 7, arm_r_y - 2, bat_sh)
+        c.rect(24, arm_r_y - 1, 2, 4, bat_sh)
+        c.set(24, arm_r_y + 3, wood_dark)  # bat knob
+
+    # Big goofy round cartoon eyes + tiny mouth on log face!
+    ey = by + 5
+    if frame == 3:
+        c.set(12, ey, EYE_DARK)
+        c.set(14, ey, EYE_DARK)
+        c.set(13, ey + 1, EYE_DARK)
+        c.set(12, ey + 2, EYE_DARK)
+        c.set(14, ey + 2, EYE_DARK)
+        c.set(17, ey, EYE_DARK)
+        c.set(19, ey, EYE_DARK)
+        c.set(18, ey + 1, EYE_DARK)
+        c.set(17, ey + 2, EYE_DARK)
+        c.set(19, ey + 2, EYE_DARK)
+        c.rect(15, ey + 4, 2, 2, wood_dark)
+    else:
+        # Big wide round white eyeballs
+        c.rect(12, ey, 3, 3, WHITE)
+        c.set(13, ey + 1, EYE_DARK)
+        c.rect(17, ey, 3, 3, WHITE)
+        c.set(18, ey + 1, EYE_DARK)
+        # Tiny iconic goofy mouth
+        if frame == 4:
+            c.rect(14, ey + 4, 4, 2, wood_dark)
+            c.hline(15, 16, ey + 5, WHITE)
+        else:
+            c.hline(15, 16, ey + 4, wood_dark)
+
+    if frame == 3:
+        draw_stun_stars(c, 5 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_sp_tralalero(c: PixelCanvas, frame: int) -> None:
+    """Tralalero Tralala meme (ทาราเรโรทาทาร่า): upright blue-grey shark wearing bright blue sneakers with white soles."""
+    shark = hex_rgba("#5c85b0")
+    shark_dark = hex_rgba("#3e6087")
+    shark_hi = hex_rgba("#8bb4db")
+    belly = hex_rgba("#f1f5f9")
+    sneaker = hex_rgba("#2563eb")
+    sneaker_hi = hex_rgba("#60a5fa")
+    sole = WHITE
+
+    dy = -1 if frame in (1, 2) else (1 if frame == 3 else (-3 if frame == 4 else 0))
+
+    # Shark tail fin behind body (left/back)
+    ty = 20 + dy
+    c.rect(6, ty, 4, 3, shark_dark)
+    c.rect(4, ty - 2, 3, 3, shark)
+    c.rect(4, ty + 2, 3, 2, shark_dark)
+
+    # Dorsal shark fin on top of head!
+    c.rect(13, 3 + dy, 4, 4, shark)
+    c.rect(12, 4 + dy, 2, 3, shark_dark)
+    c.set(15, 2 + dy, shark_hi)
+
+    # Upright plump shark body + white shark belly
+    c.rounded_rect(10, 7 + dy, 12, 17, shark)
+    c.hline(12, 19, 8 + dy, shark_hi)
+    c.vline(10, 9 + dy, 21 + dy, shark_dark)
+    c.rounded_rect(13, 15 + dy, 8, 9, belly)
+
+    # Cute shark side flippers
+    if frame == 4:
+        c.rect(7, 13 + dy, 3, 4, shark)
+        c.rect(22, 13 + dy, 3, 4, shark)
+    elif frame == 1:
+        c.rect(7, 16 + dy, 3, 3, shark)
+        c.rect(22, 18 + dy, 3, 3, shark_dark)
+    elif frame == 2:
+        c.rect(7, 18 + dy, 3, 3, shark_dark)
+        c.rect(22, 16 + dy, 3, 3, shark)
+    else:
+        c.rect(7, 17 + dy, 3, 4, shark)
+        c.rect(22, 17 + dy, 3, 4, shark)
+
+    # Shark eyes & wide toothy shark grin!
+    ey = 10 + dy
+    if frame == 3:
+        c.set(12, ey, EYE_DARK)
+        c.set(14, ey, EYE_DARK)
+        c.set(13, ey + 1, EYE_DARK)
+        c.set(18, ey, EYE_DARK)
+        c.set(20, ey, EYE_DARK)
+        c.set(19, ey + 1, EYE_DARK)
+    elif frame == 4:
+        c.set(12, ey + 1, EYE_DARK)
+        c.set(13, ey, EYE_DARK)
+        c.set(14, ey + 1, EYE_DARK)
+        c.set(18, ey + 1, EYE_DARK)
+        c.set(19, ey, EYE_DARK)
+        c.set(20, ey + 1, EYE_DARK)
+    else:
+        c.rect(12, ey, 2, 2, EYE_DARK)
+        c.set(12, ey, WHITE)
+        c.rect(19, ey, 2, 2, EYE_DARK)
+        c.set(19, ey, WHITE)
+
+    # Toothy grin!
+    my = 13 + dy
+    c.rect(12, my, 9, 3, hex_rgba("#7f1d1d"))
+    c.set(13, my, WHITE)
+    c.set(15, my, WHITE)
+    c.set(17, my, WHITE)
+    c.set(19, my, WHITE)
+    c.set(14, my + 2, WHITE)
+    c.set(18, my + 2, WHITE)
+
+    # ICONIC BRIGHT BLUE SNEAKERS WITH WHITE SOLES!
+    sy = 24 + dy
+    if frame == 1:
+        # Left sneaker forward-up, right back
+        c.rect(9, sy, 6, 3, sneaker)
+        c.hline(10, 13, sy, sneaker_hi)
+        c.hline(9, 14, sy + 3, sole)
+        c.rect(17, sy + 1, 6, 3, sneaker)
+        c.hline(18, 21, sy + 1, sneaker_hi)
+        c.hline(17, 22, sy + 4, sole)
+    elif frame == 2:
+        c.rect(9, sy + 1, 6, 3, sneaker)
+        c.hline(10, 13, sy + 1, sneaker_hi)
+        c.hline(9, 14, sy + 4, sole)
+        c.rect(17, sy, 6, 3, sneaker)
+        c.hline(18, 21, sy, sneaker_hi)
+        c.hline(17, 22, sy + 3, sole)
+    elif frame == 4:
+        # Celebrate jump showing off BOTH blue sneakers kicked wide!
+        c.rect(7, sy, 6, 3, sneaker)
+        c.hline(8, 11, sy, sneaker_hi)
+        c.hline(7, 12, sy + 3, sole)
+        c.rect(19, sy, 6, 3, sneaker)
+        c.hline(20, 23, sy, sneaker_hi)
+        c.hline(19, 24, sy + 3, sole)
+    else:
+        c.rect(9, sy, 6, 3, sneaker)
+        c.hline(10, 13, sy, sneaker_hi)
+        c.hline(9, 14, sy + 3, sole)
+        c.rect(17, sy, 6, 3, sneaker)
+        c.hline(18, 21, sy, sneaker_hi)
+        c.hline(17, 22, sy + 3, sole)
+
+    if frame == 3:
+        draw_stun_stars(c, 3 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_roblox_r6_body(
+    c: PixelCanvas,
+    frame: int,
+    *,
+    skin: tuple[int, int, int, int],
+    torso: tuple[int, int, int, int],
+    arm_c: tuple[int, int, int, int],
+    pants: tuple[int, int, int, int],
+) -> int:
+    """Blocky R6 Roblox square geometry helper."""
+    dy = -1 if frame in (1, 2) else (1 if frame == 3 else (-2 if frame == 4 else 0))
+    skin_sh = darken(skin, 0.88)
+    pants_sh = darken(pants, 0.82)
+
+    # Blocky R6 Legs (sharp rectangles!)
+    ly = 23 + dy
+    if frame == 1:
+        c.rect(10, ly, 4, 4, pants)
+        c.rect(18, ly + 1, 4, 4, pants_sh)
+    elif frame == 2:
+        c.rect(10, ly + 1, 4, 4, pants_sh)
+        c.rect(18, ly, 4, 4, pants)
+    elif frame == 4:
+        c.rect(10, ly, 4, 5, pants)
+        c.rect(18, ly, 4, 5, pants)
+    else:
+        c.rect(11, ly, 4, 5, pants)
+        c.rect(17, ly, 4, 5, pants)
+
+    # Blocky R6 Torso (sharp square!)
+    ty = 16 + dy
+    c.rect(11, ty, 10, 7, torso)
+    c.hline(11, 20, ty + 6, darken(torso, 0.8))
+
+    # Blocky R6 Arms (sharp rectangles!)
+    if frame == 4:
+        c.rect(7, ty - 5, 4, 6, arm_c)
+        c.rect(7, ty - 7, 4, 2, skin)
+        c.rect(21, ty - 5, 4, 6, arm_c)
+        c.rect(21, ty - 7, 4, 2, skin)
+    elif frame == 1:
+        c.rect(7, ty - 1, 4, 5, arm_c)
+        c.rect(7, ty - 2, 4, 2, skin)
+        c.rect(21, ty + 2, 4, 4, darken(arm_c, 0.85))
+        c.rect(21, ty + 6, 4, 2, skin_sh)
+    elif frame == 2:
+        c.rect(7, ty + 2, 4, 4, darken(arm_c, 0.85))
+        c.rect(7, ty + 6, 4, 2, skin_sh)
+        c.rect(21, ty - 1, 4, 5, arm_c)
+        c.rect(21, ty - 2, 4, 2, skin)
+    else:
+        c.rect(7, ty, 4, 5, arm_c)
+        c.rect(7, ty + 5, 4, 2, skin)
+        c.rect(21, ty, 4, 5, arm_c)
+        c.rect(21, ty + 5, 4, 2, skin)
+
+    # Blocky R6 Square Head!
+    hy = 7 + dy
+    c.rect(11, hy, 10, 9, skin)
+    c.hline(11, 20, hy + 8, skin_sh)
+    return dy
+
+
+def draw_sp_roblox_m(c: PixelCanvas, frame: int) -> None:
+    """Roblox Boy (โรบล็อคชาย): R6 square yellow body, spiky brown Bacon Hair, dark jacket over grey shirt."""
+    yellow = hex_rgba("#facc15")
+    jacket = hex_rgba("#1e293b")
+    shirt = hex_rgba("#94a3b8")
+    bacon = hex_rgba("#5c3a21")
+    bacon_hi = hex_rgba("#8a5a36")
+
+    dy = draw_roblox_r6_body(
+        c, frame,
+        skin=yellow,
+        torso=jacket,
+        arm_c=jacket,
+        pants=hex_rgba("#1f2937"),
+    )
+    # Grey t-shirt front under open dark jacket
+    c.rect(14, 16 + dy, 4, 6, shirt)
+    c.rect(15, 18 + dy, 2, 2, hex_rgba("#38bdf8"))  # retro logo accent
+
+    # Spiky brown Bacon Hair!
+    hy = 7 + dy
+    c.rect(10, hy - 2, 12, 4, bacon)
+    c.rect(9, hy, 2, 4, bacon)
+    c.rect(21, hy, 2, 4, bacon)
+    for sx in (10, 13, 16, 19):
+        c.rect(sx, hy - 3, 2, 2, bacon_hi)
+    c.set(12, hy + 2, bacon)
+    c.set(18, hy + 2, bacon)
+
+    # Classic Roblox ":)" face!
+    ey = hy + 4
+    if frame == 3:
+        c.set(13, ey, EYE_DARK)
+        c.set(14, ey + 1, EYE_DARK)
+        c.set(14, ey, EYE_DARK)
+        c.set(17, ey, EYE_DARK)
+        c.set(18, ey + 1, EYE_DARK)
+        c.set(18, ey, EYE_DARK)
+        c.rect(15, ey + 2, 2, 2, EYE_DARK)
+    else:
+        c.rect(13, ey, 2, 2, EYE_DARK)
+        c.rect(17, ey, 2, 2, EYE_DARK)
+        c.set(13, ey + 3, EYE_DARK)
+        c.hline(14, 17, ey + 4, EYE_DARK)
+        c.set(18, ey + 3, EYE_DARK)
+
+    if frame == 3:
+        draw_stun_stars(c, 4 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_sp_roblox_f(c: PixelCanvas, frame: int) -> None:
+    """Roblox Girl (โรบล็อคหญิง): R6 blocky body, brown ponytail/bun hair, pink/purple top."""
+    skin = hex_rgba("#fde08d")
+    top = hex_rgba("#ec4899")
+    purple = hex_rgba("#a855f7")
+    hair = hex_rgba("#6d3f24")
+    hair_hi = hex_rgba("#995c38")
+
+    dy = draw_roblox_r6_body(
+        c, frame,
+        skin=skin,
+        torso=top,
+        arm_c=purple,
+        pants=hex_rgba("#1e1b2e"),
+    )
+    # Purple star/heart trim on pink top
+    c.rect(14, 18 + dy, 4, 3, purple)
+    c.rect(15, 19 + dy, 2, 1, WHITE)
+
+    # Brown hair + high bun/ponytail with pink hair tie!
+    hy = 7 + dy
+    c.rect(10, hy - 2, 12, 4, hair)
+    c.rect(9, hy, 2, 6, hair)
+    c.rect(21, hy, 2, 6, hair)
+    c.hline(12, 19, hy - 1, hair_hi)
+    # Top ponytail/bun!
+    c.rect(19, hy - 4, 4, 3, hair)
+    c.rect(22, hy - 2, 3, 5, hair_hi)
+    c.rect(18, hy - 3, 2, 2, top)  # pink scrunchie
+
+    # Cute classic Roblox smiling face
+    ey = hy + 4
+    if frame == 3:
+        c.set(13, ey, EYE_DARK)
+        c.set(14, ey + 1, EYE_DARK)
+        c.set(14, ey, EYE_DARK)
+        c.set(17, ey, EYE_DARK)
+        c.set(18, ey + 1, EYE_DARK)
+        c.set(18, ey, EYE_DARK)
+        c.rect(15, ey + 2, 2, 2, EYE_DARK)
+    else:
+        c.rect(13, ey, 2, 2, EYE_DARK)
+        c.set(12, ey, EYE_DARK)  # cute eyelash
+        c.rect(17, ey, 2, 2, EYE_DARK)
+        c.set(19, ey, EYE_DARK)
+        c.set(12, ey + 2, BLUSH)
+        c.set(19, ey + 2, BLUSH)
+        c.hline(14, 17, ey + 3, hex_rgba("#be185d"))
+
+    if frame == 3:
+        draw_stun_stars(c, 3 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_sp_ronaldo(c: PixelCanvas, frame: int) -> None:
+    """Ronaldo (โรนัลโด้): sharp gelled dark hair, red-and-green #7 jersey, iconic SIUUU mid-air jump."""
+    hair = hex_rgba("#1e1b24")
+    hair_hi = hex_rgba("#474254")
+    red = hex_rgba("#dc2626")
+    green = hex_rgba("#15803d")
+    gold = hex_rgba("#fde047")
+
+    if frame == 4:
+        # ICONIC SIUUU CELEBRATION: mid-air jump, legs wide apart, arms spread wide downward!
+        dy = -3
+        # Airborne wide power-stance legs
+        c.rect(9, 23 + dy, 4, 3, green)
+        c.rect(8, 26 + dy, 4, 2, BLACK)
+        c.rect(19, 23 + dy, 4, 3, green)
+        c.rect(20, 26 + dy, 4, 2, BLACK)
+        # Red & green jersey torso
+        c.rect(11, 17 + dy, 10, 7, red)
+        c.rect(11, 22 + dy, 10, 2, green)
+        # Arms spread wide & angled downward (SIUUU!)
+        c.rect(8, 17 + dy, 3, 3, red)
+        c.rect(5, 19 + dy, 4, 3, SKIN_TAN)
+        c.rect(4, 21 + dy, 2, 2, SKIN_TAN)
+        c.rect(21, 17 + dy, 3, 3, red)
+        c.rect(23, 19 + dy, 4, 3, SKIN_TAN)
+        c.rect(26, 21 + dy, 2, 2, SKIN_TAN)
+        # Head
+        c.rounded_rect(10, 6 + dy, 12, 11, SKIN_TAN)
+        c.hline(11, 20, 16 + dy, darken(SKIN_TAN, 0.86))
+    else:
+        dy = draw_humanoid_base(
+            c, frame,
+            skin=SKIN_TAN,
+            shirt=red,
+            pants=green,
+            shoe=hex_rgba("#111827"),
+        )
+        # Green diagonal/bottom trim on red jersey
+        c.hline(11, 20, 22 + dy, green)
+        c.hline(13, 18, 18 + dy, green)
+
+    # Crisp white/gold pixel number "7" on chest!
+    ny = 18 + dy if frame != 4 else 18 + dy
+    c.hline(14, 17, ny, gold)
+    c.set(17, ny + 1, gold)
+    c.set(16, ny + 2, gold)
+    c.set(15, ny + 3, gold)
+
+    # Sharp gelled dark Ronaldo hair (swept up neatly on front)
+    hy = 6 + dy
+    c.rounded_rect(10, hy - 1, 12, 4, hair)
+    c.rect(11, hy - 2, 9, 2, hair)
+    c.hline(12, 18, hy - 2, hair_hi)
+    c.rect(9, hy + 1, 2, 3, hair)
+    c.rect(21, hy + 1, 2, 3, hair)
+
+    draw_humanoid_eyes(c, frame, dy, eye_y=11, blush=False, smile_always=True)
+
+    if frame == 3:
+        draw_stun_stars(c, 4 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_sp_messi(c: PixelCanvas, frame: int) -> None:
+    """Messi (แมสซี): short brown hair + neat beard, light-blue & white striped #10 jersey, pointing both fingers up!"""
+    hair = hex_rgba("#4e342e")
+    hair_hi = hex_rgba("#795548")
+    sky = hex_rgba("#38bdf8")
+    navy = hex_rgba("#0f172a")
+    gold = hex_rgba("#facc15")
+
+    dy = draw_humanoid_base(
+        c, frame,
+        skin=SKIN_WARM,
+        shirt=WHITE,
+        sleeve=sky,
+        pants=navy,
+        shoe=hex_rgba("#0284c7"),
+    )
+
+    # Light-blue & white vertical stripes on jersey!
+    ty = 18 + dy
+    c.vline(11, ty, ty + 4, sky)
+    c.vline(12, ty, ty + 4, sky)
+    c.vline(15, ty, ty + 4, sky)
+    c.vline(16, ty, ty + 4, sky)
+    c.vline(19, ty, ty + 4, sky)
+    c.vline(20, ty, ty + 4, sky)
+
+    # Visible pixel number "10" in dark navy/gold on chest!
+    # "1" at x=13, "0" at x=15..17
+    c.vline(13, ty + 1, ty + 4, navy)
+    c.rect(15, ty + 1, 3, 4, navy)
+    c.rect(16, ty + 2, 1, 2, gold)
+
+    # Celebrate: ICONIC Messi pointing BOTH index fingers straight UP to the sky!
+    if frame == 4:
+        # Clear default raised hands and draw straight pointing index fingers up!
+        c.rect(8, ty - 7, 3, 2, SKIN_WARM)
+        c.vline(9, ty - 10, ty - 7, SKIN_WARM)  # left index finger pointing up!
+        c.rect(21, ty - 7, 3, 2, SKIN_WARM)
+        c.vline(22, ty - 10, ty - 7, SKIN_WARM)  # right index finger pointing up!
+
+    # Short neat brown hair + neat beard along jawline!
+    hy = 7 + dy
+    c.rounded_rect(10, hy - 2, 12, 4, hair)
+    c.hline(12, 19, hy - 1, hair_hi)
+    c.rect(9, hy, 2, 4, hair)
+    c.rect(21, hy, 2, 4, hair)
+    # Neat Messi beard along chin & sides of jaw
+    c.hline(11, 20, hy + 9, hair)
+    c.hline(12, 19, hy + 10, hair)
+    c.vline(10, hy + 7, hy + 9, hair)
+    c.vline(21, hy + 7, hy + 9, hair)
+
+    draw_humanoid_eyes(c, frame, dy, eye_y=12, blush=False, smile_always=True)
+
+    if frame == 3:
+        draw_stun_stars(c, 4 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
+def draw_sp_67man(c: PixelCanvas, frame: int) -> None:
+    """67 Man (67แมน): bold blocky pixel digits '67' forming the entire body, cartoon eyes, white-gloved arms, 6-7 celebrate pose."""
+    yel_top = hex_rgba("#fef08a")
+    yel_mid = hex_rgba("#facc15")
+    yel_bot = hex_rgba("#f59e0b")
+    cya_top = hex_rgba("#67e8f9")
+    cya_mid = hex_rgba("#22d3ee")
+    cya_bot = hex_rgba("#0284c7")
+    shoe = hex_rgba("#ef4444")
+
+    dy = -1 if frame in (1, 2) else (1 if frame == 3 else (-2 if frame == 4 else 0))
+
+    # Cartoon legs & red/white shoes
+    ly = 23 + dy
+    if frame == 1:
+        c.rect(10, ly, 3, 3, BLACK)
+        c.rect(8, ly + 3, 5, 2, shoe)
+        c.hline(8, 12, ly + 4, WHITE)
+        c.rect(19, ly + 1, 3, 3, BLACK)
+        c.rect(19, ly + 4, 5, 2, shoe)
+    elif frame == 2:
+        c.rect(10, ly + 1, 3, 3, BLACK)
+        c.rect(8, ly + 4, 5, 2, shoe)
+        c.rect(19, ly, 3, 3, BLACK)
+        c.rect(19, ly + 3, 5, 2, shoe)
+        c.hline(19, 23, ly + 4, WHITE)
+    else:
+        c.rect(11, ly, 3, 3, BLACK)
+        c.rect(9, ly + 3, 5, 2, shoe)
+        c.hline(9, 13, ly + 4, WHITE)
+        c.rect(18, ly, 3, 3, BLACK)
+        c.rect(18, ly + 3, 5, 2, shoe)
+        c.hline(18, 22, ly + 4, WHITE)
+
+    # Cartoon white-gloved arms!
+    ay = 15 + dy
+    if frame == 4:
+        # Iconic playful 6-7 alternating hands-up juggling gesture!
+        # Left hand higher up, palm open upward (clear of celebrate sparkle)
+        c.rect(5, ay - 2, 3, 3, BLACK)
+        c.rect(3, ay - 4, 4, 3, WHITE)
+        c.hline(3, 6, ay - 2, OFFWHITE)
+        # Right hand slightly lower, alternating weighing pose
+        c.rect(24, ay, 3, 3, BLACK)
+        c.rect(25, ay - 1, 4, 3, WHITE)
+        c.hline(25, 28, ay + 1, OFFWHITE)
+    elif frame == 1:
+        c.rect(5, ay - 1, 3, 2, BLACK)
+        c.rect(3, ay - 2, 3, 3, WHITE)
+        c.rect(24, ay + 2, 3, 2, BLACK)
+        c.rect(26, ay + 2, 3, 3, WHITE)
+    elif frame == 2:
+        c.rect(5, ay + 2, 3, 2, BLACK)
+        c.rect(3, ay + 2, 3, 3, WHITE)
+        c.rect(24, ay - 1, 3, 2, BLACK)
+        c.rect(26, ay - 2, 3, 3, WHITE)
+    else:
+        c.rect(5, ay, 3, 2, BLACK)
+        c.rect(3, ay + 1, 3, 3, WHITE)
+        c.rect(24, ay, 3, 2, BLACK)
+        c.rect(26, ay + 1, 3, 3, WHITE)
+
+    # DIGIT "6" (x=8..14, y=7..22) — Bold yellow gradient!
+    by = 7 + dy
+    c.rect(8, by, 7, 3, yel_top)        # top bar of 6
+    c.rect(8, by + 3, 3, 13, yel_mid)   # left stem of 6
+    c.rect(8, by + 7, 7, 3, yel_mid)    # middle bar of 6
+    c.rect(12, by + 9, 3, 7, yel_bot)   # right loop of 6
+    c.rect(8, by + 13, 7, 3, yel_bot)   # bottom bar of 6
+    # Crisp dark inner hole of "6" so the digit reads unmistakably!
+    c.rect(11, by + 10, 1, 3, BLACK)
+
+    # DIGIT "7" (x=16..23, y=7..22) — Bold cyan gradient!
+    c.rect(16, by, 8, 3, cya_top)       # top bar of 7
+    c.rect(20, by + 3, 4, 4, cya_mid)   # upper diagonal of 7
+    c.rect(19, by + 7, 4, 4, cya_mid)   # mid diagonal of 7
+    c.rect(18, by + 11, 4, 5, cya_bot)  # lower stem of 7
+
+    # Cute cartoon eyes near the top of "6" and "7"!
+    ey = by + 1
+    if frame == 3:
+        c.set(10, ey, EYE_DARK)
+        c.set(12, ey, EYE_DARK)
+        c.set(11, ey + 1, EYE_DARK)
+        c.set(19, ey, EYE_DARK)
+        c.set(21, ey, EYE_DARK)
+        c.set(20, ey + 1, EYE_DARK)
+    else:
+        c.rect(10, ey, 3, 3, WHITE)
+        c.set(11, ey + 1, EYE_DARK)
+        c.rect(19, ey, 3, 3, WHITE)
+        c.set(20, ey + 1, EYE_DARK)
+        if frame == 4:
+            # Happy grin bridge between 6 and 7
+            c.hline(14, 17, by + 5, WHITE)
+
+    if frame == 3:
+        draw_stun_stars(c, 5 + dy)
+    elif frame == 4:
+        draw_celebrate_sparkles(c)
+
+
 CHARACTERS: list[tuple[str, Callable[[PixelCanvas, int], None]]] = [
     # ชาย (5)
     ("boy_student", draw_boy_student),
@@ -1511,13 +2205,21 @@ CHARACTERS: list[tuple[str, Callable[[PixelCanvas, int], None]]] = [
     ("pet_capybara", draw_pet_capybara),
     ("pet_duck", draw_pet_duck),
     ("pet_hippo", draw_pet_hippo),
-    # พิเศษ (6)
+    # พิเศษ (14)
     ("sp_skeleton", draw_sp_skeleton),
     ("sp_zombie_m", draw_sp_zombie_m),
     ("sp_zombie_f", draw_sp_zombie_f),
     ("sp_santa", draw_sp_santa),
     ("sp_reindeer", draw_sp_reindeer),
     ("sp_monk", draw_sp_monk),
+    ("sp_nun", draw_sp_nun),
+    ("sp_tungtung", draw_sp_tungtung),
+    ("sp_tralalero", draw_sp_tralalero),
+    ("sp_roblox_m", draw_sp_roblox_m),
+    ("sp_roblox_f", draw_sp_roblox_f),
+    ("sp_ronaldo", draw_sp_ronaldo),
+    ("sp_messi", draw_sp_messi),
+    ("sp_67man", draw_sp_67man),
 ]
 
 

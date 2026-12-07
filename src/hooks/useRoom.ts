@@ -17,6 +17,7 @@ import type {
   ItemUsePayload,
   LobbyEmotePayload,
   LobbyMovePayload,
+  PlayerCharacterUpdatedPayload,
   PlayerFinishPayload,
   PlayerKickPayload,
   PlayerProgress,
@@ -123,6 +124,7 @@ export function useRoom() {
 
   const lastMoveSentRef = useRef<number>(0);
   const lastProgressSentRef = useRef<number>(0);
+  const lastCharChangeRef = useRef<number>(0);
   const pendingProgressRef = useRef<PlayerProgressPayload | null>(null);
   const trailingTimerRef = useRef<number | null>(null);
   const finishResendTimersRef = useRef<number[]>([]);
@@ -648,6 +650,34 @@ export function useRoom() {
             void opsRef.current.leaveRoom('คุณถูกครูผู้สร้างห้องนำออกจากห้อง');
           }
         })
+        .on('broadcast', { event: 'player_character_updated' }, ({ payload }) => {
+          if (cancelled) return;
+          opsRef.current.bumpRx();
+          const {
+            playerId: pid,
+            characterId: nextCharId,
+            name: nextName,
+          } = payload as PlayerCharacterUpdatedPayload;
+          if (!pid || !nextCharId) return;
+          const cleanName = nextName?.trim();
+          const prog = progressByIdRef.current[pid];
+          if (prog) {
+            progressByIdRef.current[pid] = {
+              ...prog,
+              characterId: nextCharId,
+              name: cleanName || prog.name,
+            };
+          }
+          setPlayers((prev) => {
+            const next = prev.map((p) =>
+              p.playerId === pid
+                ? { ...p, characterId: nextCharId, name: cleanName || p.name }
+                : p
+            );
+            stateRef.current.players = next;
+            return next;
+          });
+        })
         .on('broadcast', { event: 'room_closed' }, () => {
           if (cancelled) return;
           opsRef.current.bumpRx();
@@ -954,6 +984,78 @@ export function useRoom() {
     async (targetPlayerId: string) => {
       if (stateRef.current.session?.role !== 'host') return;
       safeBroadcast('player_kick', { targetPlayerId } satisfies PlayerKickPayload);
+    },
+    [safeBroadcast]
+  );
+
+  // In-Lobby character & display name switching for students (1500ms cooldown, Presence + Broadcast)
+  const changeCharacter = useCallback(
+    async (
+      newCharId: string,
+      newName?: string
+    ): Promise<{ ok: boolean; cooldownRemainingMs?: number; error?: string }> => {
+      const s = stateRef.current;
+      const cur = s.session;
+      if (!cur || cur.role !== 'player' || s.status !== 'lobby') {
+        return { ok: false };
+      }
+      const nextName = (newName !== undefined ? newName.trim() : cur.playerName).slice(0, 18);
+      if (!nextName) {
+        return { ok: false, error: 'กรุณากรอกชื่อผู้เล่นก่อนกดยืนยัน' };
+      }
+      const now = Date.now();
+      const elapsed = now - lastCharChangeRef.current;
+      if (elapsed < 1500) {
+        return { ok: false, cooldownRemainingMs: 1500 - elapsed };
+      }
+      lastCharChangeRef.current = now;
+
+      // 1) Update local session & sessionStorage
+      const updatedSession: SessionInfo = {
+        ...cur,
+        characterId: newCharId,
+        playerName: nextName,
+      };
+      saveSession(updatedSession);
+      stateRef.current.session = updatedSession;
+      setSession(updatedSession);
+
+      // Update local players list immediately
+      setPlayers((prev) => {
+        const next = prev.map((p) =>
+          p.playerId === cur.playerId ? { ...p, characterId: newCharId, name: nextName } : p
+        );
+        stateRef.current.players = next;
+        return next;
+      });
+
+      // 2) Update Supabase Presence via channel.track(...)
+      const ch = channelRef.current;
+      if (ch && isSubscribedRef.current && ch.state === 'joined') {
+        const existingPlayer = stateRef.current.players.find((p) => p.playerId === cur.playerId);
+        const presencePayload: PresencePayload = {
+          playerId: cur.playerId,
+          name: nextName,
+          characterId: newCharId,
+          role: 'player',
+          joinedAt: existingPlayer?.joinedAt ?? now,
+        };
+        try {
+          await ch.track(presencePayload);
+        } catch {
+          // Ignore transient track error
+        }
+      }
+
+      // 3) Broadcast player_character_updated via safeBroadcast
+      safeBroadcast('player_character_updated', {
+        playerId: cur.playerId,
+        characterId: newCharId,
+        name: nextName,
+        ts: now,
+      } satisfies PlayerCharacterUpdatedPayload);
+
+      return { ok: true };
     },
     [safeBroadcast]
   );
@@ -1291,6 +1393,7 @@ export function useRoom() {
     closeRoom,
     updateSettings,
     kickPlayer,
+    changeCharacter,
     startGame,
     returnToLobby,
     sendLobbyMove,
