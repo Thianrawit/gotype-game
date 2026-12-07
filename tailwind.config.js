@@ -8,6 +8,7 @@ export default {
         arcade: ['"Silkscreen"', '"Press Start 2P"', 'monospace'],
         thai: ['"Noto Sans Thai"', '"Mali"', 'sans-serif'],
         cute: ['"Mali"', '"Noto Sans Thai"', 'sans-serif'],
+        prompt: ['"Prompt"', 'sans-serif'],
       },
       boxShadow: {
         pixel: '4px 4px 0px 0px #120d1d',

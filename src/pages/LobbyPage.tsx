@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Copy,
   EyeOff,
@@ -14,10 +15,12 @@ import {
   Flag,
   Wifi,
   WifiOff,
+  Zap,
 } from 'lucide-react';
 import { LobbyCanvas } from '../components/LobbyCanvas';
 import { AudioToggleButton } from '../components/AudioToggleButton';
 import { PixelSprite } from '../components/PixelSprite';
+import { RealtimeDebugBadge } from '../components/RealtimeDebugBadge';
 import type { UseRoomReturn } from '../hooks/useRoom';
 import type { InputMode, LanguageMode, WinCondition } from '../types/game';
 import type { LobbyEmotePayload, LobbyMovePayload } from '../types/realtime';
@@ -33,9 +36,9 @@ const INPUT_OPTIONS: { value: InputMode; label: string }[] = [
 ];
 
 const LANG_OPTIONS: { value: LanguageMode; label: string }[] = [
-  { value: 'th', label: 'ไทย (TH)' },
-  { value: 'en', label: 'อังกฤษ (EN)' },
-  { value: 'mixed', label: 'ผสม (TH+EN)' },
+  { value: 'th', label: 'ภาษาไทย' },
+  { value: 'en', label: 'ภาษาอังกฤษ' },
+  { value: 'mixed', label: 'ผสม (ไทย+อังกฤษ)' },
 ];
 
 const TIME_PRESETS = [60, 90, 120, 180];
@@ -92,8 +95,8 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
       <header className="pixel-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="font-pixel text-lg sm:text-xl text-amber-300">GoType</span>
-          <span className="pixel-badge bg-indigo-600 text-white px-2.5 py-1 text-xs">
-            {isHost ? 'HOST LOBBY' : 'PLAYER LOBBY'}
+          <span className="pixel-badge bg-indigo-600 text-white px-2.5 py-1 text-xs font-thai font-bold">
+            {isHost ? 'ห้องรอแข่ง (ครูผู้สร้างห้อง)' : 'ห้องรอแข่ง (ผู้เล่น)'}
           </span>
           <div className="flex items-center gap-1.5 text-xs">
             {connectionState === 'connected' ? (
@@ -110,16 +113,16 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <AudioToggleButton />
-          {/* Room Code Pill */}
+          {/* Room Code Pill — Readable Prompt Font */}
           <div className="pixel-panel-dark px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[11px] font-arcade text-slate-400">ROOM</span>
-            <span className="font-pixel text-lg sm:text-xl text-amber-300 tracking-widest">
+            <span className="text-xs font-bold text-slate-400">รหัสห้อง</span>
+            <span className="font-prompt font-bold text-xl sm:text-2xl text-amber-300 tracking-[0.2em]">
               {session.roomCode}
             </span>
             <button
               type="button"
               onClick={handleCopyCode}
-              className="pixel-badge bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 text-xs flex items-center gap-1"
+              className="pixel-badge bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 text-xs font-thai flex items-center gap-1"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'คัดลอกแล้ว' : 'คัดลอก'}
@@ -137,12 +140,15 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
       </header>
 
       {!isHost && !hostConnected && (
-        <div className="pixel-panel bg-rose-950/90 border-rose-400 p-3 text-sm text-rose-100 flex items-center justify-between gap-3">
-          <span className="font-bold">⚠️ ไม่พบสัญญาณจาก Host (Host อาจรีเฟรชหน้าหรือปิดห้องไปแล้ว)</span>
+        <div className="pixel-panel bg-amber-950/90 border-amber-400 px-3 py-2 text-xs sm:text-sm text-amber-100 flex items-center justify-between gap-3">
+          <span className="font-bold flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-300 animate-pulse" />
+            กำลังเชื่อมต่อสัญญาณจากครูผู้สร้างห้องใหม่อัตโนมัติ...
+          </span>
           <button
             type="button"
             onClick={() => void room.leaveRoom()}
-            className="pixel-badge bg-rose-500 text-white px-3 py-1 text-xs font-bold"
+            className="pixel-badge bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 text-xs font-thai font-bold shrink-0"
           >
             กลับหน้าหลัก
           </button>
@@ -177,7 +183,11 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
 
             {connectedPlayers.length === 0 ? (
               <div className="text-sm text-slate-400 py-4 text-center">
-                ยังไม่มีผู้เล่น — แจกรหัสห้อง <strong className="text-amber-300">{session.roomCode}</strong> ให้เพื่อนเข้าร่วมเลย!
+                ยังไม่มีผู้เล่น — แจกรหัสห้อง{' '}
+                <strong className="font-prompt font-bold tracking-[0.2em] text-base text-amber-300">
+                  {session.roomCode}
+                </strong>{' '}
+                ให้นักเรียนเข้าร่วมเลย!
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1">
@@ -219,7 +229,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
           {isHost ? (
             <div className="pixel-panel p-4 space-y-4">
               <div className="flex items-center justify-between border-b-2 border-slate-700 pb-2.5">
-                <h2 className="font-pixel text-xs sm:text-sm text-amber-300">HOST CONTROLS</h2>
+                <h2 className="font-thai font-extrabold text-base text-amber-300">ตั้งค่าห้องแข่ง</h2>
                 <button
                   type="button"
                   onClick={() => room.updateSettings({ isLocked: !settings.isLocked })}
@@ -277,8 +287,8 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { value: 'timer' as WinCondition, label: 'จับเวลา (Time Attack)', icon: Clock },
-                      { value: 'distance' as WinCondition, label: 'เข้าเส้นชัย (Finish Line)', icon: Flag },
+                      { value: 'timer' as WinCondition, label: 'โหมดจับเวลา', icon: Clock },
+                      { value: 'distance' as WinCondition, label: 'โหมดเข้าเส้นชัย', icon: Flag },
                     ] as const
                   ).map((mode) => {
                     const Icon = mode.icon;
@@ -334,7 +344,7 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
                 ) : (
                   <div className="space-y-2">
                     <div className="space-y-1">
-                      <div className="text-xs text-slate-300">จำนวนก้าวถึงเส้นชัย (Steps)</div>
+                      <div className="text-xs text-slate-300">จำนวนก้าวถึงเส้นชัย</div>
                       <div className="flex flex-wrap gap-1.5">
                         {STEP_PRESETS.map((st) => (
                           <button
@@ -414,18 +424,18 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
                   <div className="flex items-start gap-2">
                     <EyeOff className="w-4 h-4 text-fuchsia-300 shrink-0 mt-0.5" />
                     <div>
-                      <div className="text-xs font-bold text-white">ปิดการแสดงผลตัวละคร (Mystery Mode)</div>
+                      <div className="text-xs font-bold text-white">โหมดลุ้นระทึก (ปิดการแสดงผลตัวละคร)</div>
                       <div className="text-[11px] text-slate-400">
-                        ซ่อนตำแหน่งและอันดับทั้งจอ Host และ Player ลุ้นผลตอนจบ!
+                        ซ่อนตำแหน่งและอันดับทั้งจอครูและผู้เล่น รอลุ้นผลพร้อมกันตอนจบ!
                       </div>
                     </div>
                   </div>
                   <span
-                    className={`pixel-badge px-2 py-0.5 text-[11px] font-bold shrink-0 ${
+                    className={`pixel-badge px-2.5 py-0.5 text-xs font-thai font-bold shrink-0 ${
                       settings.mysteryMode ? 'bg-fuchsia-400 text-slate-950' : 'bg-slate-700 text-slate-300'
                     }`}
                   >
-                    {settings.mysteryMode ? 'ON' : 'OFF'}
+                    {settings.mysteryMode ? 'เปิด' : 'ปิด'}
                   </span>
                 </button>
 
@@ -449,11 +459,11 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
                     </div>
                   </div>
                   <span
-                    className={`pixel-badge px-2 py-0.5 text-[11px] font-bold shrink-0 ${
+                    className={`pixel-badge px-2.5 py-0.5 text-xs font-thai font-bold shrink-0 ${
                       settings.itemsEnabled ? 'bg-emerald-400 text-slate-950' : 'bg-slate-700 text-slate-300'
                     }`}
                   >
-                    {settings.itemsEnabled ? 'ON' : 'OFF'}
+                    {settings.itemsEnabled ? 'เปิด' : 'ปิด'}
                   </span>
                 </button>
               </div>
@@ -479,8 +489,8 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
             /* Player Sidebar: Live Room Settings Summary */
             <div className="pixel-panel p-4 space-y-4">
               <div className="border-b-2 border-slate-700 pb-2">
-                <h2 className="font-pixel text-xs sm:text-sm text-cyan-300">RACE RULES</h2>
-                <p className="text-xs text-slate-400 mt-1">รอ Host กดเริ่มเกม... เดินเล่นรอในสนามได้เลย!</p>
+                <h2 className="font-thai font-extrabold text-base text-cyan-300">กติกาห้องนี้</h2>
+                <p className="text-xs text-slate-400 mt-1">รอครูผู้สร้างห้องกดเริ่มเกม... เดินเล่นรอในสนามได้เลย!</p>
               </div>
 
               <div className="space-y-2.5 text-sm">
@@ -502,15 +512,27 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
 
                 <div className="pixel-panel-dark p-3 flex justify-between items-center">
                   <span className="text-slate-400">ไอเทม &amp; อีเวนท์สุ่ม</span>
-                  <span className={`font-bold ${settings.itemsEnabled ? 'text-amber-300' : 'text-slate-500'}`}>
-                    {settings.itemsEnabled ? 'เปิดใช้งาน ⚡' : 'ปิด'}
+                  <span className={`font-bold flex items-center gap-1 ${settings.itemsEnabled ? 'text-amber-300' : 'text-slate-500'}`}>
+                    {settings.itemsEnabled ? (
+                      <>
+                        <Zap className="w-4 h-4" /> เปิดใช้งาน
+                      </>
+                    ) : (
+                      'ปิด'
+                    )}
                   </span>
                 </div>
 
                 <div className="pixel-panel-dark p-3 flex justify-between items-center">
-                  <span className="text-slate-400">Mystery Mode</span>
-                  <span className={`font-bold ${settings.mysteryMode ? 'text-fuchsia-300' : 'text-slate-500'}`}>
-                    {settings.mysteryMode ? 'ซ่อนอันดับลุ้นตอนจบ 🎭' : 'แสดงสนามปกติ'}
+                  <span className="text-slate-400">โหมดลุ้นระทึก</span>
+                  <span className={`font-bold flex items-center gap-1 ${settings.mysteryMode ? 'text-fuchsia-300' : 'text-slate-500'}`}>
+                    {settings.mysteryMode ? (
+                      <>
+                        <EyeOff className="w-4 h-4" /> ซ่อนอันดับลุ้นตอนจบ
+                      </>
+                    ) : (
+                      'แสดงสนามปกติ'
+                    )}
                   </span>
                 </div>
               </div>
@@ -525,6 +547,13 @@ export const LobbyPage: React.FC<LobbyPageProps> = ({ room }) => {
           )}
         </aside>
       </div>
+
+      <RealtimeDebugBadge
+        wsStatus={room.wsStatus}
+        rxCount={room.rxCount}
+        hostConnected={room.hostConnected}
+        isHost={isHost}
+      />
     </div>
   );
 };

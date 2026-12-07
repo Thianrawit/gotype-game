@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Sparkles, Users } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Loader2, Sparkles, Users } from 'lucide-react';
 import { CHARACTERS, CHARACTER_CATEGORIES, getCharacterById } from '../data/characters';
+import { CategoryIcon } from '../components/GameIcons';
 import { PixelSprite } from '../components/PixelSprite';
 import { verifyRoomCode, type RoomVerifyResult } from '../hooks/useRoom';
 import type { CharacterCategory, SpriteAnimState } from '../types/game';
@@ -70,17 +71,27 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
           >
             <ArrowLeft className="w-4 h-4" /> ย้อนกลับ
           </button>
-          <div className="font-pixel text-sm sm:text-base text-amber-300">
-            JOIN ROOM — STEP {step}/2
+          <div className="font-thai font-extrabold text-base sm:text-lg text-amber-300">
+            เข้าร่วมห้อง — ขั้นตอนที่ {step}/2
           </div>
-          <div className="text-xs font-arcade text-cyan-300">
-            {step === 2 ? `CODE: ${roomCode}` : 'READY'}
+          <div className="text-xs font-bold text-cyan-300">
+            {step === 2 ? (
+              <span>
+                รหัสห้อง:{' '}
+                <span className="font-prompt font-bold tracking-[0.2em] text-amber-300">
+                  {roomCode}
+                </span>
+              </span>
+            ) : (
+              'พร้อมแล้ว'
+            )}
           </div>
         </div>
 
         {error && (
-          <div className="pixel-panel-dark border-rose-500 bg-rose-950/70 p-3 text-rose-200 text-sm font-bold">
-            ⚠️ {error}
+          <div className="pixel-panel-dark border-rose-500 bg-rose-950/70 p-3 text-rose-200 text-sm font-bold flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -88,17 +99,17 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
           <form onSubmit={handleVerify} className="max-w-md mx-auto py-6 space-y-5 text-center">
             <div className="space-y-1">
               <h2 className="text-2xl font-extrabold text-white">ใส่รหัสห้องแข่ง</h2>
-              <p className="text-sm text-slate-300">ขอรหัส 4–6 ตัวอักษรจากหน้าจอ Host</p>
+              <p className="text-sm text-slate-300">ขอรหัสห้อง 4–6 ตัวอักษรจากหน้าจอครูผู้สร้างห้อง</p>
             </div>
 
             <input
               type="text"
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
-              placeholder="ABC12"
+              placeholder="ABC23"
               autoFocus
               maxLength={6}
-              className="w-full text-center font-pixel text-3xl tracking-[0.28em] uppercase bg-[#140e24] border-4 border-[#120d1d] focus:border-amber-400 text-amber-300 px-4 py-4 outline-none"
+              className="w-full text-center font-prompt font-bold text-4xl tracking-[0.2em] uppercase bg-[#140e24] border-4 border-[#120d1d] focus:border-amber-400 text-amber-300 px-4 py-4 outline-none"
             />
 
             <button
@@ -123,7 +134,11 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
             {verifiedInfo && (
               <div className="pixel-panel-dark p-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
                 <span className="text-emerald-300 font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> พบห้อง {roomCode} แล้ว!
+                  <CheckCircle2 className="w-4 h-4" /> พบห้อง{' '}
+                  <span className="font-prompt font-bold tracking-[0.2em] text-amber-300">
+                    {roomCode}
+                  </span>{' '}
+                  แล้ว!
                 </span>
                 <span className="text-slate-300 flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-cyan-300" /> ผู้เล่นปัจจุบัน {verifiedInfo.playerCount ?? 0}/
@@ -152,25 +167,31 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
 
                 {/* Live Animated Preview Stage */}
                 <div className="pixel-panel-dark p-5 flex flex-col items-center gap-3 relative overflow-hidden">
-                  <div className="text-xs font-arcade text-cyan-300">LIVE PREVIEW</div>
+                  <div className="text-xs font-bold text-cyan-300">ตัวอย่างตัวละคร</div>
                   <div className="w-full py-4 flex flex-col items-center justify-center bg-[#23193f] border-2 border-[#120d1d]">
                     <PixelSprite characterId={selectedCharId} state={previewState} size={108} />
                     <div className="mt-2 font-bold text-lg text-amber-300">{activeChar.name}</div>
                     <div className="text-xs text-slate-400">หมวด{activeChar.categoryLabel}</div>
                   </div>
                   <div className="flex gap-2">
-                    {(['run', 'idle', 'celebrate'] as SpriteAnimState[]).map((st) => (
+                    {(
+                      [
+                        { state: 'run' as SpriteAnimState, label: 'วิ่ง' },
+                        { state: 'idle' as SpriteAnimState, label: 'ยืน' },
+                        { state: 'celebrate' as SpriteAnimState, label: 'ดีใจ' },
+                      ] as const
+                    ).map((item) => (
                       <button
-                        key={st}
+                        key={item.state}
                         type="button"
-                        onClick={() => setPreviewState(st)}
-                        className={`pixel-badge px-2.5 py-1 text-[11px] uppercase ${
-                          previewState === st
+                        onClick={() => setPreviewState(item.state)}
+                        className={`pixel-badge px-3 py-1 text-xs font-thai ${
+                          previewState === item.state
                             ? 'bg-amber-400 text-slate-950 font-bold'
                             : 'bg-slate-800 text-slate-300'
                         }`}
                       >
-                        {st}
+                        {item.label}
                       </button>
                     ))}
                   </div>
@@ -183,11 +204,11 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
                 >
                   {joining ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" /> กำลังเข้าล็อบบี้...
+                      <Loader2 className="w-5 h-5 animate-spin" /> กำลังเข้าห้องรอแข่ง...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-5 h-5" /> เข้าสู่ล็อบบี้!
+                      <Sparkles className="w-5 h-5" /> เข้าสู่ห้องรอแข่ง!
                     </>
                   )}
                 </button>
@@ -207,7 +228,7 @@ export const JoinFlow: React.FC<JoinFlowProps> = ({ onBack, onJoinRoom }) => {
                           : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                       }`}
                     >
-                      <span>{cat.emoji}</span>
+                      <CategoryIcon category={cat.id} className="w-3.5 h-3.5" />
                       <span>{cat.label}</span>
                       <span className="opacity-70">
                         ({CHARACTERS.filter((c) => c.category === cat.id).length})

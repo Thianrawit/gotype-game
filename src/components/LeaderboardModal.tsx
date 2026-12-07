@@ -1,5 +1,6 @@
 import React from 'react';
 import { Trophy, X } from 'lucide-react';
+import { RankMedalIcon } from './GameIcons';
 import { PixelSprite } from './PixelSprite';
 import type { RankingEntry } from '../types/game';
 
@@ -28,7 +29,7 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-3.5 border-b-4 border-[#120d1d] bg-[#1e1633] flex items-center justify-between gap-3">
-          <h2 className="font-pixel text-sm sm:text-base text-amber-300 flex items-center gap-2">
+          <h2 className="font-thai font-extrabold text-base sm:text-lg text-amber-300 flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-300" /> ตารางสรุปผลคะแนนทั้งหมด
           </h2>
           <button
@@ -49,15 +50,13 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                 <th className="py-2 px-2">ผู้เล่น</th>
                 <th className="py-2 px-2 text-right">ก้าว</th>
                 <th className="py-2 px-2 text-right">เวลา (วิ)</th>
-                <th className="py-2 px-2 text-right">Net WPM</th>
-                <th className="py-2 px-2 text-right">ผิด (ครั้ง)</th>
+                <th className="py-2 px-2 text-right">ความเร็ว (WPM)</th>
+                <th className="py-2 px-2 text-right">พิมพ์ผิด (ครั้ง)</th>
               </tr>
             </thead>
             <tbody>
               {rankings.map((entry) => {
                 const isMe = entry.playerId === currentPlayerId;
-                const medal =
-                  entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`;
                 return (
                   <tr
                     key={entry.playerId}
@@ -67,7 +66,12 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                         : 'hover:bg-slate-800/40'
                     }`}
                   >
-                    <td className="py-2 px-2 font-pixel text-xs">{medal}</td>
+                    <td className="py-2 px-2 font-prompt font-bold text-xs">
+                      <span className="inline-flex items-center gap-1">
+                        <RankMedalIcon rank={entry.rank} className="w-4 h-4" />
+                        <span>#{entry.rank}</span>
+                      </span>
+                    </td>
                     <td className="py-2 px-2">
                       <div className="flex items-center gap-2">
                         <PixelSprite
@@ -78,8 +82,8 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
                         <span>
                           {entry.name}
                           {isMe && (
-                            <span className="ml-1.5 pixel-badge bg-amber-400 text-slate-950 px-1.5 py-0.5 text-[10px]">
-                              YOU
+                            <span className="ml-1.5 pixel-badge bg-amber-400 text-slate-950 px-1.5 py-0.5 text-[10px] font-thai font-bold">
+                              คุณ
                             </span>
                           )}
                         </span>

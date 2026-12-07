@@ -33,3 +33,34 @@
 ## อัปโหลดขึ้น GitHub
 - Repository: `https://github.com/Thianrawit/gotype-game` (branch `main`)
 - ตรวจสอบ `.gitignore` แล้ว: `.env`, `node_modules/`, `dist/` ไม่ถูกอัปโหลดขึ้น Repo
+
+## อัปเดตแก้ไข 9 รายการ (Bugfixes & UX Upgrades)
+1. **Freeze Stats on Finish/Timeout:** อัปเดต `src/engine/typingEngine.ts`, `src/pages/PlayerRaceView.tsx` และ `src/hooks/useRoom.ts` — ล็อก `steps`, `netWpm`, `totalErrors`, `finishTimeMs` ทันทีเมื่อเข้าเส้นชัยหรือหมดเวลา/ออกจากเฟส `racing`, หยุด timer/heartbeat WPM, คำนวณ `netWpm` จาก `Math.min(Date.now(), finishTimeMs ?? Date.now()) - raceStartTimeMs`, และเพิกเฉย knockback/error/packet ที่มาช้าหลังจบเกม
+2. **Realtime Lag & False Disconnect Fix:** อัปเดต `src/hooks/useRoom.ts` — ใช้ `broadcast: { self: false, ack: false }`, throttle `player_progress` สูงสุดทุก `250ms` (ส่งทันทีเฉพาะตอนก้าว/จบเกม/ใช้ไอเทม/ติดสตั้น ไม่ส่งทุก raw keystroke), เพิ่ม Host heartbeat ทุก `3000ms`, ขยาย grace period เป็น `15000ms` พร้อมตรวจ Supabase `Presence` ก่อนเตือน และปิดคำเตือนอัตโนมัติทันทีเมื่อสัญญาณกลับ
+3. **Vector/SVG Icons Only:** สร้าง `src/components/GameIcons.tsx` และแทนที่ UI emoji ทั้งหมดในทุกหน้าด้วย `lucide-react` (คงเหลือเฉพาะอีโมตลอย `1–4` ใน `LobbyCanvas.tsx`)
+4. **Host Normal Mode Real-Time Movement:** เพิ่ม `liveProgressRef` ใน `useRoom.ts` อัปเดตตรงจาก broadcast listener ให้ `HostRaceView.tsx` อ่านใน `requestAnimationFrame` โดยไม่มี stale closure, จัดเลนคงที่ตามลำดับเข้าห้องไม่กระโดดสลับแถว, smooth `lerp`, เฟรม `run1/run2`/`stun`/`celebrate`, และกล้องติดตามผู้นำอัตโนมัติทั้งโหมดจับเวลาและเข้าเส้นชัย
+5. **Blackout Single-Character Flashlight:** อัปเดต `src/pages/PlayerRaceView.tsx` — ระหว่าง `ไฟดับ` ซ่อนตัวอักษรอื่นและคำถัดไปที่ `opacity: 0.04` เผยเฉพาะกลุ่มตัวอักษรที่กำลังพิมพ์ด้วยแสงไฟฉาย radial glow ตามเคอร์เซอร์ทีละตัว
+6. **Player 3-Lane Track (Friend 1 + Player + Friend 2):** อัปเดต `src/pages/PlayerRaceView.tsx` — สุ่มล็อกเพื่อนสูงสุด 2 คนในโหมดปกติ (บน=เพื่อน 1, กลาง=ผู้เล่น, ล่าง=เพื่อน 2) สลับเฉพาะเมื่อเพื่อนหลุด เคลื่อนที่เรียลไทม์แบบ `lerp` สัมพัทธ์กับผู้เล่น และซ่อนทั้งคู่ในโหมดลุ้นระทึก
+7. **Thai Vowel + Tone Mark + `ำ` Clustering:** รวม `\u0E33` เข้าใน `THAI_CLUSTER_MARK_RE` (`[\u0E31\u0E33\u0E34-\u0E3A\u0E47-\u0E4E]`) ให้ `ว่ายน้ำ`, `ปึ้`, `กุ้ง` อยู่ใน `<span>` เดียวกัน เพิ่ม `leading-[2.0]`, `py-3`, `mb-6` และใช้เส้นขีดใต้แทนกล่องทึบไม่ทับแถวคำถัดไป
+8. **Prompt Font for Room Codes:** โหลด Google Font `'Prompt'` ใน `index.html`, เพิ่ม `font-prompt` ใน `tailwind.config.js`, ใช้ `font-prompt font-bold tracking-[0.2em]` กับรหัสห้องทุกจุด (ตัด `0, O, 1, I, L` ออกจากตัวสร้างรหัสห้องเรียบร้อย)
+9. **Thai-First Localization:** ปรับข้อความ UI ทุกหน้าเป็นภาษาไทยเข้าใจง่ายสำหรับนักเรียน ป.6 (เช่น `คำถัดไป:`, `ก้าว`, `คอมโบ`, `พิมพ์ผิด`, `ครูผู้สร้างห้อง`, `ห้องรอแข่ง`, `โหมดลุ้นระทึก`, `พร้อมแล้ว`, `รหัสห้อง`, `เวลาที่เหลือ`, `ผู้ชนะอันดับ 1!`, `ความเร็ว (WPM)`)
+- **Build Gate:** `npx.cmd tsc --noEmit` + `npm.cmd run build` ผ่าน 0 errors, 0 warnings และตรวจเหลือเฉพาะอีโมตล็อบบี้ `1–4` ตามเงื่อนไข
+
+## Refactor ชั้น Supabase Realtime Sync (Root-Cause Fix)
+1. **Single Stable Subscription (`src/hooks/useRoom.ts`):** ยุบ `supabase.channel('room:' + roomCode).subscribe()` ให้อยู่ใน `useEffect` เดียวที่ depend เฉพาะ `[roomCode]`, ใช้ `useRef` เก็บ mutable state ทั้งหมด และ cleanup ด้วย `cancelled` flag + `supabase.removeChannel(channel)` ป้องกันซ้ำซ้อนตอน React StrictMode double-mount
+2. **Inline Blob Web Worker (`src/utils/workerTimer.ts`):** รัน Host `1000ms` race clock/completion check และ `3000ms` `host_heartbeat` ใน Blob Web Worker เพื่อกันการ throttle เมื่อ Host อยู่แท็บเบื้องหลัง, ปรับฝั่ง Player แจ้งเตือนเฉพาะเมื่อ WS เป็น `CHANNEL_ERROR`/`CLOSED` หรือไม่มี heartbeat เกิน `20000ms` ร่วมกับไม่พบ Host ใน Presence และซ่อนคำเตือนทันทีเมื่อแพ็กเก็ตกลับมา
+3. **Single Source of Truth (`progressByIdRef`) + Trailing Throttle:** ใช้ `progressByIdRef = useRef<Record<string, PlayerProgress>>({})` อัปเดตทันทีใน broadcast listener พร้อม throttled React mirror (`100ms`), ฝั่ง `HostRaceView.tsx` และ `PlayerRaceView.tsx` อ่านจาก `progressByIdRef.current[playerId]` ตรงใน `requestAnimationFrame` พร้อม `lerp`, และ `sendPlayerProgress` ใช้ trailing-edge throttle `150ms` ไม่ดรอปค่า `steps` ล่าสุด
+4. **Reliable Finish & Game Over Trigger:** ผู้เล่นส่ง `player_finish` (bypass throttle + ส่งซ้ำที่ `500ms` และ `1500ms` จนกว่าจะเข้า `results`), ฝั่ง Host กรองเฉพาะ `role === 'player'` ตรวจจบเกมทันทีใน `player_finish`, `player_progress` และ Worker `1000ms` tick (ครบทุกคนจบเกมทันที, ท็อป 3 จบนับถอยหลัง 15 วิเมื่อมี >3 คน, หมดเวลาจบเกม) พร้อม broadcast `game_over` 2 ครั้ง (`0ms`, `600ms`)
+5. **Realtime Debug Indicator (`src/components/RealtimeDebugBadge.tsx`):** แสดงจุดสถานะมุมขวาล่าง (`เชื่อมต่อแล้ว` สีเขียว / `กำลังต่อใหม่` สีเหลือง) + ตัวนับ `RX` ทุกหน้าในห้อง (`LobbyPage`, `HostRaceView`, `PlayerRaceView`, `ResultsPage`)
+- **Build Gate:** `npx.cmd tsc --noEmit` และ `npm.cmd run build` ผ่าน 0 errors, 0 warnings
+
+## แก้ไข Stuck "กำลังเชื่อมต่อใหม่" & REST API Fallback
+1. **StrictMode Channel Race Condition (`src/hooks/useRoom.ts`, `src/utils/roomHelpers.ts`):** ก่อนสร้างและ `.subscribe()` แชนเนลใหม่ ให้ตรวจ `supabase.getChannels()` เพื่อ `await supabase.removeChannel(existing)` บน topic เดียวกันก่อนเสมอ + ตรวจ `cancelled` flag หลัง await, ติดตามสถานะจริงด้วย `isSubscribedRef` (ตั้ง `true` เฉพาะตอน `'SUBSCRIBED'` และ `false` เมื่อ `'CLOSED' | 'CHANNEL_ERROR' | 'TIMED_OUT'`), พร้อม `console.log('[GoType RT] status=...', err)` ทุกครั้งที่เปลี่ยนสถานะ
+2. **Stop REST API Fallback (`safeBroadcast`):** รวมจุดเรียก `channel.send()` เหลือเพียง **1 จุดเดียว** ภายใน `safeBroadcast()` โดยล็อกเงื่อนไข `if (!ch || !isSubscribedRef.current || ch.state !== 'joined') return false;` และให้ Host heartbeat / lobby sync / progress broadcast ส่งเฉพาะเมื่อ `isSubscribedRef.current === true` เท่านั้น
+3. **Supabase SDK & Favicon:** อัปเกรด `@supabase/supabase-js` เป็น `^2.120.0` (รองรับ `sb_publishable_...` กับ Realtime WebSocket เต็มรูปแบบ) และเพิ่ม inline SVG `<link rel="icon" ...>` ใน `index.html` ปิด 404 `favicon.ico`
+4. **Slim Down & Audit:** แยก pure helpers (`verifyRoomCode`, `sortPlayersByRank`, `mergePresenceIntoPlayers`, `mergeProgressMapIntoPlayers`, `resetPlayerForRound`) ไปไว้ใน `src/utils/roomHelpers.ts`, รวม ref ซ้ำซ้อนเป็น `stateRef` เดียว, ตรวจยืนยัน `.send()` เหลือ 1 จุด และ `.subscribe()` เหลือ 1 จุดใน `useRoom.ts`
+- **Build Gate:** `npx.cmd tsc --noEmit` และ `npm.cmd run build` ผ่าน 0 errors, 0 warnings
+
+## อัปโหลดขึ้น GitHub (รอบล่าสุด)
+- Repository: `https://github.com/Thianrawit/gotype-game` (branch `main`)
+- อัปเดตชุดแก้ไข: 9 Bugfixes & UX Upgrades + Realtime Sync Refactor + StrictMode/REST Fallback Fix

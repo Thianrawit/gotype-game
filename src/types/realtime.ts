@@ -60,6 +60,7 @@ export interface PlayerProgressPayload {
   characterId: string;
   steps: number;
   wpm: number;
+  netWpm: number;
   accuracy: number;
   totalErrors: number;
   combo: number;
@@ -67,6 +68,7 @@ export interface PlayerProgressPayload {
   stunUntil: number;
   doubleWordPending: number;
   heldItem: ItemType | null;
+  isFinished: boolean;
   finishedAt: number | null;
   ts: number;
 }
@@ -90,6 +92,37 @@ export interface ItemResultPayload {
   item: ItemType;
   applied: boolean;
   blockedByImmunity: boolean;
+  ts: number;
+}
+
+export interface PlayerProgress {
+  playerId: string;
+  name: string;
+  characterId: string;
+  steps: number;
+  wpm: number;
+  netWpm: number;
+  accuracy: number;
+  totalErrors: number;
+  combo: number;
+  isStunned: boolean;
+  stunUntil: number;
+  doubleWordPending: number;
+  heldItem: ItemType | null;
+  isFinished: boolean;
+  finishedAt: number | null;
+  lastStepAt: number;
+}
+
+export interface PlayerFinishPayload {
+  playerId: string;
+  name: string;
+  characterId: string;
+  steps: number;
+  netWpm: number;
+  accuracy: number;
+  totalErrors: number;
+  finishedAt: number;
   ts: number;
 }
 

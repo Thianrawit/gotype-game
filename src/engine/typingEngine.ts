@@ -12,14 +12,13 @@ export const ITEMS_LIST: readonly ItemType[] = ['double_word', 'knockback', 'stu
 
 export const ITEM_META: Record<
   ItemType,
-  { id: ItemType; name: string; shortLabel: string; description: string; emoji: string; color: string }
+  { id: ItemType; name: string; shortLabel: string; description: string; color: string }
 > = {
   double_word: {
     id: 'double_word',
     name: 'เบิ้ลคำ',
     shortLabel: 'เบิ้ลคำ x2',
     description: 'เป้าหมายต้องพิมพ์ผ่าน 2 คำเพื่อเดิน 1 ก้าว (1 รอบ)',
-    emoji: '🧱',
     color: '#f59e0b',
   },
   knockback: {
@@ -27,15 +26,13 @@ export const ITEM_META: Record<
     name: 'ถอยหลัง 1 ก้าว',
     shortLabel: 'ผลักถอย -1',
     description: 'ผลักเป้าหมายถอยหลัง 1 ก้าวทันที',
-    emoji: '💨',
     color: '#ef4444',
   },
   stun_3s: {
     id: 'stun_3s',
     name: 'สตั้น 3 วิ',
-    shortLabel: 'สตั้น 3s',
+    shortLabel: 'สตั้น 3 วิ',
     description: 'ทำให้เป้าหมายมึนงงพิมพ์ไม่ได้ 3 วินาที',
-    emoji: '⚡',
     color: '#a855f7',
   },
 };
@@ -183,9 +180,16 @@ export function getUpcomingPrompts(state: TypingEngineState, count = 4): PromptI
   return state.prompts.slice(state.promptIndex + 1, state.promptIndex + 1 + count);
 }
 
-export function computeNetWpm(state: TypingEngineState, now: number = Date.now()): number {
-  if (!state.startedAt || state.correctChars === 0) return 0;
-  const elapsedMs = Math.max(now - state.startedAt, 1000);
+export function computeNetWpm(
+  state: TypingEngineState,
+  now: number = Date.now(),
+  raceStartTimeMs?: number | null,
+  finishTimeMs?: number | null
+): number {
+  const start = raceStartTimeMs ?? state.startedAt;
+  if (!start || state.correctChars === 0) return 0;
+  const effectiveNow = finishTimeMs != null ? Math.min(now, finishTimeMs) : now;
+  const elapsedMs = Math.max(effectiveNow - start, 1000);
   const elapsedMin = elapsedMs / 60000;
   const netWords = Math.max(0, (state.correctChars - state.totalErrors) / 5);
   return Math.round(netWords / elapsedMin);

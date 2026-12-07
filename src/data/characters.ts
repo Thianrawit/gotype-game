@@ -1,10 +1,10 @@
 import type { CharacterCategory, CharacterDef } from '../types/game';
 
-export const CHARACTER_CATEGORIES: { id: CharacterCategory; label: string; emoji: string }[] = [
-  { id: 'boy', label: 'ชาย', emoji: '👦' },
-  { id: 'girl', label: 'หญิง', emoji: '👧' },
-  { id: 'pet', label: 'สัตว์', emoji: '🐾' },
-  { id: 'special', label: 'พิเศษ', emoji: '✨' },
+export const CHARACTER_CATEGORIES: { id: CharacterCategory; label: string }[] = [
+  { id: 'boy', label: 'ชาย' },
+  { id: 'girl', label: 'หญิง' },
+  { id: 'pet', label: 'สัตว์' },
+  { id: 'special', label: 'พิเศษ' },
 ];
 
 export const CHARACTERS: CharacterDef[] = [

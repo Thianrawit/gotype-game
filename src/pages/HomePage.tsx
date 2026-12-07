@@ -205,8 +205,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* 16-Bit Pixel Logo Card */}
         <div className="text-center space-y-3 animate-float-slow">
-          <div className="inline-flex items-center gap-2 pixel-badge bg-amber-400 text-slate-950 px-3 py-1 text-xs font-bold">
-            <Gamepad2 className="w-4 h-4" /> 16-BIT MULTIPLAYER TYPING RACE
+          <div className="inline-flex items-center gap-2 pixel-badge bg-amber-400 text-slate-950 px-3 py-1 text-xs font-thai font-bold">
+            <Gamepad2 className="w-4 h-4" /> เกมแข่งพิมพ์เร็ว 16-Bit เล่นหลายคน
           </div>
           <h1
             className="font-pixel text-5xl sm:text-6xl md:text-7xl text-amber-300 tracking-wider select-none"
@@ -218,7 +218,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             GoType
           </h1>
           <p className="text-sm sm:text-base text-slate-100 font-bold drop-shadow-[0_2px_0_#120d1d]">
-            แข่งพิมพ์เร็ว 9 โหมด • 21 ตัวละครพิกเซล • ไอเทมป่วน &amp; ล็อบบี้เดินเล่นเรียลไทม์!
+            แข่งพิมพ์เร็ว 9 โหมด • 21 ตัวละครพิกเซล • ไอเทมป่วน &amp; ห้องรอแข่งเดินเล่นได้!
           </p>
         </div>
 
@@ -243,7 +243,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           >
             <PlusCircle className="w-7 h-7" />
             <span className="text-xl font-extrabold">สร้างห้อง</span>
-            <span className="text-xs font-semibold text-amber-950/80">สำหรับ Host / จอใหญ่</span>
+            <span className="text-xs font-semibold text-amber-950/80">สำหรับครูผู้สร้างห้อง / จอใหญ่</span>
           </button>
         </div>
       </div>

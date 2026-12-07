@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Monitor } from 'lucide-react';
 import { getCharacterById } from '../data/characters';
 import type { EmoteKey, RoomPlayer } from '../types/game';
 import type { LobbyEmotePayload, LobbyMovePayload } from '../types/realtime';
@@ -504,7 +505,7 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
         // Crisp nameplate badge above character
         ctx.font = 'bold 12px "Noto Sans Thai", sans-serif';
         ctx.textAlign = 'center';
-        const label = isMe ? `★ ${player.name}` : player.name;
+        const label = isMe ? `${player.name} (คุณ)` : player.name;
         const textW = ctx.measureText(label).width;
         const boxW = textW + 12;
         const boxY = drawY - 14;
@@ -591,8 +592,8 @@ export const LobbyCanvas: React.FC<LobbyCanvasProps> = ({
               </span>
             </>
           ) : (
-            <span className="text-amber-300 font-bold">
-              📺 หน้าจอ Host — ผู้เล่นทุกคนเดินเล่นและกดอีโมตในสนามโรงเรียนแบบเรียลไทม์!
+            <span className="text-amber-300 font-bold flex items-center gap-1.5">
+              <Monitor className="w-4 h-4 shrink-0" /> หน้าจอครูผู้สร้างห้อง — ผู้เล่นทุกคนเดินเล่นและกดอีโมตในสนามโรงเรียนแบบเรียลไทม์!
             </span>
           )}
         </div>

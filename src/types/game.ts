@@ -77,11 +77,13 @@ export interface RoomPlayer {
   playerId: string;
   name: string;
   characterId: string;
+  role: PlayerRole;
   joinedAt: number;
   connected: boolean;
   // Race live telemetry
   steps: number;
   wpm: number;
+  netWpm: number;
   accuracy: number;
   totalErrors: number;
   combo: number;
@@ -89,6 +91,7 @@ export interface RoomPlayer {
   stunUntil: number;
   doubleWordPending: number;
   heldItem: ItemType | null;
+  isFinished: boolean;
   finishedAt: number | null;
   rank: number;
 }
@@ -113,7 +116,6 @@ export interface ActiveRandomEvent {
   kind: RandomEventKind;
   title: string;
   description: string;
-  emoji: string;
   triggeredAt: number;
   endsAt: number;
 }

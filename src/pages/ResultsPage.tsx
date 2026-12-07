@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Crown, Download, ListOrdered, LogOut, RotateCcw } from 'lucide-react';
+import { Award, Crown, Download, ListOrdered, LogOut, Medal, PartyPopper, RotateCcw, Trophy } from 'lucide-react';
 import { AudioToggleButton } from '../components/AudioToggleButton';
 import { LeaderboardModal } from '../components/LeaderboardModal';
 import { PixelSprite } from '../components/PixelSprite';
+import { RealtimeDebugBadge } from '../components/RealtimeDebugBadge';
 import { soundEngine } from '../engine/soundEngine';
 import type { UseRoomReturn } from '../hooks/useRoom';
 import { downloadResultsCsv, formatModeSummary } from '../utils/exportCsv';
@@ -209,11 +210,13 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
       {/* Header */}
       <header className="relative z-30 pixel-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="font-pixel text-lg sm:text-xl text-amber-300 flex items-center gap-2">
-            🏆 RESULTS &amp; PODIUM
+          <div className="font-thai font-extrabold text-xl sm:text-2xl text-amber-300 flex items-center gap-2">
+            <Trophy className="w-6 h-6 text-amber-300" /> ประกาศผลรางวัล
           </div>
-          <div className="text-xs text-slate-300 mt-0.5">
-            ห้อง {session.roomCode} • {formatModeSummary(settings)}
+          <div className="text-xs text-slate-300 mt-0.5 flex items-center gap-1.5 flex-wrap">
+            <span>รหัสห้อง</span>
+            <span className="font-prompt font-bold tracking-[0.2em] text-amber-300">{session.roomCode}</span>
+            <span>• {formatModeSummary(settings)}</span>
           </div>
         </div>
         <AudioToggleButton />
@@ -223,12 +226,12 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
       <section className="relative z-30 pixel-panel p-5 sm:p-8 overflow-hidden retro-grid">
         <div className="text-center mb-4">
           {stage < 3 ? (
-            <div className="inline-block pixel-badge bg-fuchsia-600 text-white px-4 py-1.5 text-sm font-bold animate-pulse">
-              🥁 กำลังประกาศผลผู้ชนะ...
+            <div className="inline-flex items-center gap-2 pixel-badge bg-fuchsia-600 text-white px-4 py-1.5 text-sm font-thai font-bold animate-pulse">
+              <PartyPopper className="w-4 h-4" /> กำลังประกาศผลผู้ชนะ...
             </div>
           ) : (
-            <div className="inline-flex items-center gap-2 pixel-badge bg-amber-400 text-slate-950 px-4 py-1.5 text-sm sm:text-base font-extrabold animate-bounce">
-              <Crown className="w-5 h-5" /> CHAMPION REVEALED!
+            <div className="inline-flex items-center gap-2 pixel-badge bg-amber-400 text-slate-950 px-4 py-1.5 text-sm sm:text-base font-thai font-extrabold animate-bounce">
+              <Crown className="w-5 h-5" /> ผู้ชนะอันดับ 1!
             </div>
           )}
         </div>
@@ -252,16 +255,16 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
                     {second.name}
                   </div>
                   <div className="text-[11px] sm:text-xs text-cyan-200 mt-1 text-center font-bold">
-                    {second.steps} ก้าว • {second.wpm} WPM
+                    {second.steps} ก้าว • ความเร็ว {second.wpm} WPM
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    {second.elapsedSec.toFixed(1)}s • ผิด {second.totalErrors}
+                    {second.elapsedSec.toFixed(1)} วิ • พิมพ์ผิด {second.totalErrors}
                   </div>
                 </div>
               )}
               <div className="w-full h-28 sm:h-36 mt-3 border-4 border-[#120d1d] bg-gradient-to-b from-slate-300 to-slate-500 shadow-pixel flex flex-col items-center justify-center">
-                <span className="text-2xl sm:text-3xl">🥈</span>
-                <span className="font-pixel text-xl sm:text-2xl text-slate-950 mt-1">2</span>
+                <Medal className="w-8 h-8 sm:w-9 sm:h-9 text-slate-900" />
+                <span className="font-prompt font-bold text-2xl sm:text-3xl text-slate-950 mt-1">2</span>
               </div>
             </div>
 
@@ -273,22 +276,24 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
                     showFirst ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-10 scale-50'
                   }`}
                 >
-                  <div className="text-3xl sm:text-4xl animate-bounce mb-0.5">👑</div>
+                  <div className="animate-bounce mb-1 text-amber-300">
+                    <Crown className="w-9 h-9 sm:w-11 sm:h-11 drop-shadow-[0_3px_0_#120d1d]" />
+                  </div>
                   <PixelSprite characterId={first.characterId} state="celebrate" size={104} />
-                  <div className="pixel-badge bg-amber-300 text-slate-950 px-3 py-1 text-sm sm:text-base font-extrabold mt-1 text-center max-w-[170px] truncate">
+                  <div className="pixel-badge bg-amber-300 text-slate-950 px-3 py-1 text-sm sm:text-base font-thai font-extrabold mt-1 text-center max-w-[170px] truncate">
                     {first.name}
                   </div>
                   <div className="text-xs sm:text-sm text-emerald-300 mt-1 text-center font-extrabold">
-                    {first.steps} ก้าว • {first.wpm} WPM
+                    {first.steps} ก้าว • ความเร็ว {first.wpm} WPM
                   </div>
                   <div className="text-[11px] text-amber-200">
-                    {first.elapsedSec.toFixed(1)}s • ผิด {first.totalErrors}
+                    {first.elapsedSec.toFixed(1)} วิ • พิมพ์ผิด {first.totalErrors}
                   </div>
                 </div>
               )}
               <div className="w-full h-36 sm:h-48 mt-3 border-4 border-[#120d1d] bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 shadow-pixel-lg flex flex-col items-center justify-center">
-                <span className="text-3xl sm:text-4xl">🥇</span>
-                <span className="font-pixel text-2xl sm:text-3xl text-slate-950 mt-1">1</span>
+                <Trophy className="w-9 h-9 sm:w-11 sm:h-11 text-slate-950" />
+                <span className="font-prompt font-bold text-3xl sm:text-4xl text-slate-950 mt-1">1</span>
               </div>
             </div>
 
@@ -303,20 +308,20 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
                   <div className="animate-bounce">
                     <PixelSprite characterId={third.characterId} state="celebrate" size={76} />
                   </div>
-                  <div className="pixel-badge bg-amber-700 text-amber-100 px-2.5 py-0.5 text-xs sm:text-sm font-extrabold mt-1 text-center max-w-[140px] truncate">
+                  <div className="pixel-badge bg-amber-700 text-amber-100 px-2.5 py-0.5 text-xs sm:text-sm font-thai font-extrabold mt-1 text-center max-w-[140px] truncate">
                     {third.name}
                   </div>
                   <div className="text-[11px] sm:text-xs text-cyan-200 mt-1 text-center font-bold">
-                    {third.steps} ก้าว • {third.wpm} WPM
+                    {third.steps} ก้าว • ความเร็ว {third.wpm} WPM
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    {third.elapsedSec.toFixed(1)}s • ผิด {third.totalErrors}
+                    {third.elapsedSec.toFixed(1)} วิ • พิมพ์ผิด {third.totalErrors}
                   </div>
                 </div>
               )}
               <div className="w-full h-20 sm:h-28 mt-3 border-4 border-[#120d1d] bg-gradient-to-b from-orange-400 to-amber-800 shadow-pixel flex flex-col items-center justify-center">
-                <span className="text-2xl sm:text-3xl">🥉</span>
-                <span className="font-pixel text-xl sm:text-2xl text-slate-950 mt-1">3</span>
+                <Award className="w-7 h-7 sm:w-8 sm:h-8 text-slate-950" />
+                <span className="font-prompt font-bold text-2xl sm:text-3xl text-slate-950 mt-1">3</span>
               </div>
             </div>
           </div>
@@ -332,14 +337,14 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
               onClick={() => void room.returnToLobby()}
               className="pixel-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 px-5 py-3 text-sm sm:text-base flex items-center gap-2"
             >
-              <RotateCcw className="w-5 h-5" /> เล่นใหม่ (กลับหน้า Lobby)
+              <RotateCcw className="w-5 h-5" /> เล่นใหม่ (กลับห้องรอแข่ง)
             </button>
             <button
               type="button"
               onClick={() => downloadResultsCsv(rankings, settings, session.roomCode)}
               className="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 px-5 py-3 text-sm sm:text-base flex items-center gap-2"
             >
-              <Download className="w-5 h-5" /> Export ผลคะแนน (CSV)
+              <Download className="w-5 h-5" /> บันทึกผลคะแนน (CSV)
             </button>
             <button
               type="button"
@@ -379,9 +384,9 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
                 <tr className="border-b-2 border-slate-700 text-slate-400">
                   <th className="py-2 px-2">อันดับ</th>
                   <th className="py-2 px-2">ผู้เล่น</th>
-                  <th className="py-2 px-2 text-right">ระยะก้าว</th>
+                  <th className="py-2 px-2 text-right">ก้าว</th>
                   <th className="py-2 px-2 text-right">เวลา (วิ)</th>
-                  <th className="py-2 px-2 text-right">Net WPM</th>
+                  <th className="py-2 px-2 text-right">ความเร็ว (WPM)</th>
                   <th className="py-2 px-2 text-right">พิมพ์ผิด</th>
                 </tr>
               </thead>
@@ -395,22 +400,22 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
                         isMe ? 'bg-amber-400/20 text-amber-100 font-bold' : ''
                       }`}
                     >
-                      <td className="py-2 px-2 font-pixel text-xs text-slate-300">#{entry.rank}</td>
+                      <td className="py-2 px-2 font-prompt font-bold text-xs text-slate-300">#{entry.rank}</td>
                       <td className="py-2 px-2">
                         <div className="flex items-center gap-2">
                           <PixelSprite characterId={entry.characterId} state="idle" size={34} />
                           <span className="font-bold">
                             {entry.name}
                             {isMe && (
-                              <span className="ml-1.5 pixel-badge bg-amber-400 text-slate-950 px-1.5 py-0.5 text-[10px]">
-                                YOU
+                              <span className="ml-1.5 pixel-badge bg-amber-400 text-slate-950 px-1.5 py-0.5 text-[10px] font-thai font-bold">
+                                คุณ
                               </span>
                             )}
                           </span>
                         </div>
                       </td>
                       <td className="py-2 px-2 text-right text-emerald-300 font-bold">{entry.steps}</td>
-                      <td className="py-2 px-2 text-right">{entry.elapsedSec.toFixed(1)}s</td>
+                      <td className="py-2 px-2 text-right">{entry.elapsedSec.toFixed(1)} วิ</td>
                       <td className="py-2 px-2 text-right text-cyan-300 font-bold">{entry.wpm}</td>
                       <td className="py-2 px-2 text-right text-rose-300">{entry.totalErrors}</td>
                     </tr>
@@ -428,6 +433,13 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ room }) => {
         onClose={() => setModalOpen(false)}
         rankings={rankings}
         currentPlayerId={session.playerId}
+      />
+
+      <RealtimeDebugBadge
+        wsStatus={room.wsStatus}
+        rxCount={room.rxCount}
+        hostConnected={room.hostConnected}
+        isHost={isHost}
       />
     </div>
   );
